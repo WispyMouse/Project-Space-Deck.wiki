@@ -40,3 +40,13 @@ This requires that you provide a means to identify a Foe. By default, the UX of 
 *Scripting Commands* are aware of what arguments they require, and arguments are often aware of what user input is required. A `ParsedTokenSet` provides a system for providing the needed *Context*. The result is a `ExecutableTokenSet`, a set of `ExecutableToken`s that are instructions ready to fire. *Execution* is applying this `ExecutableToken` to the gamestate.
 
 This is the most simple execution of a `ParsedTokenSet`. It's common for things to branch off in to conditions, or add additional required user input.
+
+> ![NOTE]
+> **TODO**!
+> - What are the names of the classes and functions involved with this process? Relate every concept here to its exact programming counterparts. Link to them in the repository.
+> - Provide an example of going through the entire flow, in code.
+> - How does the `ParsedTokenSet` know what Context it needs?
+> - Describe the execution engine of a `ParsedTokenSet`, and give it a name. Describe how a `ParsedTokenSet` takes in a *Context* and what the classes involved in that transaction are. Describe what happens when additional context becomes required.
+> - Name the identifier for a token, or whatever we want to call it.
+> - The above concept names do not match entirely to what is currently used in the repository. This is a work in progress.
+> - Describe `GameStateDelta`, etc., as a way to describe the happenings of a script.
