@@ -27,7 +27,7 @@ During *Tokenization*, the *Token Text* is broken into each *Token Statement*. T
 
 Cards, status effects, events, etc., will all form their `ParsedTokenSet` when necessary, usually at the start of the runtime. Cards with these `ParsedTokenSet` can then be duplicated, modified, and utilized with context provided later.
 
-The utility of *Tokenization* is to allow designers to use parseable, actual language words to express gameplay concepts. These concepts are then *Tokenized* into easy to identify paired *Scripting Commands*, made in C#. This layer of abstraction and interfacing will allow designers to express their intent without getting muddied down in the how. The resulting `ParseTokenSet` are reusable and can be changed by the effects of other cards, or executed in a delayed manner to allow time for animations to play.
+The utility of *Tokenization* is to allow designers to use parseable, actual language words to express gameplay concepts. These concepts are then *Tokenized* into easy to identify paired *Scripting Commands*, made in C#. This layer of abstraction and interfacing will allow designers to express their intent without getting muddied down in the how. The resulting `ParsedTokenSet` are reusable and can be changed by the effects of other cards, or executed in a delayed manner to allow time for animations to play.
 
 ## What is Execution?
 
