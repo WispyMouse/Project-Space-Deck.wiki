@@ -41,7 +41,7 @@ This requires that you provide a means to identify a Foe. By default, the UX of 
 
 This is the most simple execution of a `ParsedTokenSet`. It's common for things to branch off in to conditions, or add additional required user input.
 
-> ![NOTE]
+> [!WARNING]
 > **TODO**!
 > - What are the names of the classes and functions involved with this process? Relate every concept here to its exact programming counterparts. Link to them in the repository.
 > - Provide an example of going through the entire flow, in code.
