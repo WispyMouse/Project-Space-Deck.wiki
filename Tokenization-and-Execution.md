@@ -14,20 +14,45 @@ In Project Space Deck, *Token Text* is a string of text containing some number o
 
 The above text is *Token Text* containing three *Token Statements*. These contain references to *Scripting Commands* as well as arguments for those commands.
 
-> [!NOTE]
-> - All *Token Statements* start with `[` and end with `]`.
-> - There's a catalogue of *Scripting Commands*. *Token Statements* contain a reference to exactly one *Scripting Command*.
->   - In the *Token Text* `[SETTARGET:FOE]`, the *Scripting Command* being utilized here is `SETTARGET`.
->   - *Scripting Commands* can be aliases for multiple other *Scripting Commands*. *Scripting Commands* usually have one or more strings of text that uniquely identify them, apart from every other *Scripting Command* in the *Database*.
-> - *Token Statements* can optionally have arguments. `[SETTARGET:FOE]` has one argument of `FOE`. `[APPLYSTATUSEFFECTSTACKS: 1 POISON]` has two arguments, `1` and `POISON`.
->   - Arguments are always separated by spaces ` `. Spaces are only used to separate arguments, and can optionally be used after `:`. It has no impact on the *Parsed Token*.
-> - Without an argument, a *Token Statement* might look like `[FINISH]`. With no arguments, there is no `:` present.
+### Anatomy of a Token Statement
+
+- All *Token Statements* start with `[` and end with `]`.
+- There's a catalogue of *Scripting Commands*. *Token Statements* contain a reference to exactly one *Scripting Command*.
+   - In the *Token Text* `[SETTARGET:FOE]`, the *Scripting Command* being utilized here is `SETTARGET`.
+   - *Scripting Commands* can be aliases for multiple other *Scripting Commands*. *Scripting Commands* usually have one or more strings of text that uniquely identify them, apart from every other *Scripting Command* in the *Database*.
+- *Token Statements* can optionally have arguments. `[SETTARGET:FOE]` has one argument of `FOE`. `[APPLYSTATUSEFFECTSTACKS: 1 POISON]` has two arguments, `1` and `POISON`.
+   - Arguments are always separated by spaces ` `. Spaces are only used to separate arguments, and can optionally be used after `:`. It has no impact on the *Parsed Token*.
+- Without an argument, a *Token Statement* might look like `[FINISH]`. With no arguments, there is no `:` present.
 
 During *Tokenization*, the *Token Text* is broken into each *Token Statement*. These are paired with the appropriate *Scripting Commands* and supply their arguments. At this stage we now have a set of *Parsed Tokens*; a combination of *Scripting Command* and arguments in a list, but without any context. `[DAMAGE: COUNTCURRENCY_GOLD]` is *Token Text* that will result in a *Parsed Token* that knows someone is going to get hurt, but not who or how much. This set of *Parsed Tokens* is a *Parse Tree*; they'll be referred to as a `ParsedTokenSet` to match the planned code.
 
 Cards, status effects, events, etc., will all form their `ParsedTokenSet` when necessary, usually at the start of the runtime. Cards with these `ParsedTokenSet` can then be duplicated, modified, and utilized with context provided later.
 
 The utility of *Tokenization* is to allow designers to use parseable, actual language words to express gameplay concepts. These concepts are then *Tokenized* into easy to identify paired *Scripting Commands*, made in C#. This layer of abstraction and interfacing will allow designers to express their intent without getting muddied down in the how. The resulting `ParsedTokenSet` are reusable and can be changed by the effects of other cards, or executed in a delayed manner to allow time for animations to play.
+
+### What are Conditions?
+
+*Token Text* may contain *Conditions*, which indicate when certain effects should be run. Consider this example:
+
+- `[REQUIRES: GOLD >= 10][SETTARGET:SELF][HEAL:10]`
+
+When a condition is provided, everything that is in the remaining *Token Text* will require the *Condition* to be met in order to run. Above the requirement is set at the start, so this entire ability might do nothing.
+
+You can also include *Conditions* later. `[SETTARGET:SELF][HEAL:5][REQUIRES: GOLD >= 10][SETTARGET: FOE][DAMAGE: 10]` would always result in an execution that heals the user, but the rest of the effect might not run depending on the amount of gold they have.
+
+Consider when to put *Conditions* at the very start of an effect, or partway through. If you want the player to be able to play a card, even if none of the effects will happen, consider putting the `[SETTARGET:...]` text before the *Condition* so that the UX is consistent.
+
+### What are Scopes?
+
+*Token Text* can contain *Scopes*. A *Scope* contains inner *Token Text*. Scopes are a way of relating sets of *Token Statements* to each other, grouping them in useful ways. Consider the below example:
+
+- `[SETTARGET:FOE]{[REQUIRES: GOLD >= 10][DAMAGE: 10]}{[ELSE][DAMAGE: 1]}`
+
+First set the target, using the `SetTarget` *Scripting Command*. Then a `{` indicates that we're beginning a scope. Everything until the next matching closing `}` will be part of the same scope. Here, we have two scopes defined. The second set relates to the first by using an `ELSE` *Scripting Command*, indicating that this *Scope's* inner logic shouldn't be run unless the previous set wasn't.
+
+Scopes are primarily used to branch outcomes and effects like the above, usually in relation to setting *Conditions*. The outermost scope is a scope behind the scenes, meaning all *Token Text* is guaranteed to parse alongside an owning *Scope*.
+
+When you specify a *Condition* partway through an effect, if an appropriate scope hasn't been opened immediately beforehand it'll implicitly open a scope. That could mean you may aesthetically choose not to include *Scopes* in your *Token Text*, knowing that it'll fill in the blanks itself. That said, the more specific and clear you are with *Token Text* the better the experience will be.
 
 ## What is Execution?
 
