@@ -52,7 +52,7 @@ First set the target, using the `SetTarget` *Scripting Command*. Then a `{` indi
 
 Scopes are primarily used to branch outcomes and effects like the above, usually in relation to setting *Conditions*. The outermost scope is a scope behind the scenes, meaning all *Token Text* is guaranteed to parse alongside an owning *Scope*.
 
-When you specify a *Condition* partway through an effect, if an appropriate scope hasn't been opened immediately beforehand it'll implicitly open a scope. That could mean you may aesthetically choose not to include *Scopes* in your *Token Text*, knowing that it'll fill in the blanks itself. That said, the more specific and clear you are with *Token Text* the better the experience will be.
+When you specify a *Condition* partway through a scope, everything in that scope going forward will have that requirement. Generally this means that for non-complicated scenarios you can not use the scope system to have effects with straightforward conditions and no extra logic.
 
 ## What is Execution?
 
